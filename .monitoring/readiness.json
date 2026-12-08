@@ -1,0 +1,53 @@
+{
+  "project_id": "06-markdown-notes",
+  "overall_status": "PARTIAL",
+  "detected_contract": "none",
+  "metrics_endpoint": {
+    "reachable": true,
+    "valid": true,
+    "url": "http://127.0.0.1:8006/metrics",
+    "status_code": 200,
+    "content_type": "text/plain; version=0.0.4, charset=utf-8",
+    "error": null,
+    "sample_count": 62,
+    "metric_names": [
+      "http_request_duration_seconds_bucket",
+      "http_request_duration_seconds_count",
+      "http_request_duration_seconds_sum",
+      "http_requests_total",
+      "process_cpu_seconds_total",
+      "process_resident_memory_bytes"
+    ],
+    "contract": "none",
+    "has_process_metrics": true
+  },
+  "prometheus_targets": {
+    "reachable": true,
+    "total": 0,
+    "up": 0
+  },
+  "grafana": {
+    "healthy": true,
+    "version": "12.2.0",
+    "dashboard_status": "provisioned (auth required for API check)",
+    "error": null
+  },
+  "panels": {
+    "application_status": {
+      "state": "Target unreachable",
+      "reason": "Endpoint is valid locally, but Prometheus has no target for this project (run apply and reload Prometheus)."
+    },
+    "http_requests": {
+      "state": "Waiting for instrumentation",
+      "reason": "Metrics endpoint is UP; send HTTP traffic or add app_http_* instrumentation."
+    },
+    "p95_latency": {
+      "state": "Waiting for instrumentation",
+      "reason": "No HTTP duration histogram seen on /metrics yet."
+    },
+    "process_resources": {
+      "state": "Available",
+      "reason": "process_* metrics active on /metrics."
+    }
+  }
+}

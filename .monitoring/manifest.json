@@ -1,0 +1,116 @@
+{
+  "generator": "Universal Monitoring Builder",
+  "generator_version": "4.2.0",
+  "generated_at_utc": "2026-12-08T12:39:18.175557+00:00",
+  "project": {
+    "project_name": "06-markdown-notes",
+    "project_id": "06-markdown-notes",
+    "project_path": "D:\\devops\\20projects\\06-markdown-notes",
+    "languages": [
+      "python",
+      "ruby"
+    ],
+    "frameworks": [
+      "unknown"
+    ],
+    "databases": [
+      "postgresql"
+    ],
+    "deployment": {
+      "dockerfile": true,
+      "docker_compose": true,
+      "compose_files": [
+        "docker-compose.yml"
+      ],
+      "docker_services": [
+        "db_postgres",
+        "web"
+      ],
+      "kubernetes_manifests": false,
+      "helm_chart": false
+    },
+    "instrumentation": "dependency-detected",
+    "port_hints": [
+      "8006",
+      "8000",
+      "8080"
+    ],
+    "port_sources": [
+      {
+        "port": "8006",
+        "source": "Dockerfile",
+        "signal": "config_port"
+      },
+      {
+        "port": "8006",
+        "source": "Dockerfile",
+        "signal": "dockerfile_expose"
+      },
+      {
+        "port": "8006",
+        "source": "docker-compose.yml",
+        "signal": "config_port"
+      },
+      {
+        "port": "8006",
+        "source": "docker-compose.yml",
+        "signal": "compose_port_mapping"
+      },
+      {
+        "port": "8080",
+        "source": "universal_docker.py",
+        "signal": "source_listen"
+      },
+      {
+        "port": "8000",
+        "source": "universal_docker.py",
+        "signal": "source_listen"
+      }
+    ],
+    "port_confidence": "MEDIUM",
+    "framework_default_port": null,
+    "confidence": "MEDIUM",
+    "confidence_score": 65,
+    "override_file_used": false,
+    "override": {},
+    "evidence": [
+      "Dockerfile",
+      "Gemfile",
+      "docker-compose.yml"
+    ],
+    "evidence_details": [
+      {
+        "category": "language",
+        "value": "ruby",
+        "source": "Gemfile",
+        "signal": "gemfile"
+      },
+      {
+        "category": "database",
+        "value": "postgresql",
+        "source": "manifest",
+        "signal": "dependency_or_compose"
+      }
+    ],
+    "scan_limits": {
+      "max_files": 10000,
+      "max_file_size_bytes": 524288,
+      "secrets_files_skipped": true
+    }
+  },
+  "monitoring": {
+    "environment": "development",
+    "metrics_target": "host.docker.internal:8006",
+    "metrics_path": "/metrics",
+    "detected_contract": "none",
+    "monitoring_status": "PARTIAL",
+    "prometheus_file_sd_job": "file-sd-native",
+    "grafana_provisioned_dashboard": "D:\\devops\\20projects\\05-quick-poll\\prom-grafana\\grafana\\provisioning\\dashboards\\06-markdown-notes-umb.dashboard.json",
+    "dashboard_uid": "umb-06-markdown-notes"
+  },
+  "safety": {
+    "application_source_modified": true,
+    "env_files_read": false,
+    "secrets_written": false
+  }
+}

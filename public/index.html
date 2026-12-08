@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Notes Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen py-10 px-4 font-sans">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span>📝</span> Markdown Notes Vault
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">Ruby (Sinatra) + PostgreSQL Database</p>
+      </div>
+      <span class="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-xs font-semibold">
+        Port 8006
+      </span>
+    </div>
+
+    <!-- Main Workspace (Editor + Notes) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left: Editor & Preview -->
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Editor & Live Preview</h2>
+        <form id="noteForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="noteTitle" placeholder="Note Title (e.g. Deployment Guide)" required
+              class="sm:col-span-2 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-red-500" />
+            <input type="text" id="noteTag" placeholder="Tag (e.g. devops, ideas)"
+              class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-red-500" />
+          </div>
+
+          <!-- Split Edit / Preview -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 uppercase font-semibold mb-1">Markdown Input</label>
+              <textarea id="noteContent" rows="12" placeholder="# Title&#10;&#10;Write markdown here...&#10;- item 1&#10;- item 2" required
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 uppercase font-semibold mb-1">Live Render</label>
+              <div id="previewArea" class="h-64 md:h-[224px] overflow-y-auto bg-slate-950 border border-slate-800 rounded-xl p-3.5 prose prose-invert prose-xs max-w-none text-slate-300 text-xs">
+                <p class="text-slate-600 italic">Live preview will appear here...</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="bg-red-600 hover:bg-red-500 text-white font-medium text-sm px-6 py-2.5 rounded-xl transition shadow-lg shadow-red-600/20">
+            Save Note to PostgreSQL
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Saved Notes List -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Notes Index</h2>
+          <span id="notesCount" class="text-xs text-slate-500">0 notes</span>
+        </div>
+        <div id="notesList" class="space-y-3 overflow-y-auto max-h-[460px] flex-1">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const contentInput = document.getElementById('noteContent');
+    const previewArea = document.getElementById('previewArea');
+
+    contentInput.addEventListener('input', () => {
+      previewArea.innerHTML = marked.parse(contentInput.value || '*Empty preview*');
+    });
+
+    async function loadNotes() {
+      try {
+        const res = await fetch('/api/notes');
+        const notes = await res.json();
+        const list = document.getElementById('notesList');
+        list.innerHTML = '';
+        document.getElementById('notesCount').innerText = `${notes.length} note${notes.length === 1 ? '' : 's'}`;
+
+        if (!notes || notes.length === 0) {
+          list.innerHTML = `<p class="text-center text-slate-500 py-10 text-xs">No notes saved yet.</p>`;
+          return;
+        }
+
+        notes.forEach(n => {
+          const div = document.createElement('div');
+          div.className = 'p-3.5 bg-slate-950 border border-slate-800/80 rounded-xl space-y-2 hover:border-slate-700 transition';
+          div.innerHTML = `
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-slate-200 text-sm truncate">${escapeHtml(n.title)}</h3>
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-red-500/10 text-red-400 border border-red-500/20 font-mono">
+                ${escapeHtml(n.tag)}
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(n.content)}</p>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick='viewNote(${JSON.stringify(n)})' class="text-[11px] text-red-400 hover:text-red-300 font-semibold">Load in Editor</button>
+              <button onclick="deleteNote(${n.id})" class="text-[11px] text-slate-500 hover:text-rose-400">Delete</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      } catch (err) {
+        console.error('Error loading notes:', err);
+      }
+    }
+
+    function viewNote(note) {
+      document.getElementById('noteTitle').value = note.title;
+      document.getElementById('noteTag').value = note.tag;
+      document.getElementById('noteContent').value = note.content;
+      previewArea.innerHTML = marked.parse(note.content);
+    }
+
+    async function deleteNote(id) {
+      await fetch(`/api/notes/${id}`, { method: 'DELETE' });
+      loadNotes();
+    }
+
+    document.getElementById('noteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('noteTitle').value.trim();
+      const tag = document.getElementById('noteTag').value.trim();
+      const content = document.getElementById('noteContent').value.trim();
+
+      if (!title || !content) return;
+
+      await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, tag, content })
+      });
+
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteTag').value = '';
+      document.getElementById('noteContent').value = '';
+      previewArea.innerHTML = '<p class="text-slate-600 italic">Live preview will appear here...</p>';
+      loadNotes();
+    });
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+
+    loadNotes();
+  </script>
+</body>
+</html>
